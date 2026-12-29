@@ -1,0 +1,53 @@
+Total Revenue :=
+SUM ( FactSales[Revenue] )
+
+Gross Profit :=
+SUM ( FactSales[Profit] )
+
+Units Sold :=
+SUM ( FactSales[Units] )
+
+Gross Margin % :=
+DIVIDE ( [Gross Profit]; [Total Revenue] )
+
+Average Price :=
+DIVIDE ( [Total Revenue]; [Units Sold] )
+
+Profit per Unit :=
+DIVIDE ( [Gross Profit]; [Units Sold] )
+
+Listings :=
+COUNTROWS ( FactSales )
+
+Revenue per Listing :=
+DIVIDE ( [Total Revenue]; [Listings] )
+
+Revenue Last Year :=
+VAR LastIndex = CALCULATE ( MAXX ( FactSales; RELATED ( DimDate[MonthIndex] ) ); ALL ( FactSales ) ) RETURN SUMX ( VALUES ( DimDate[MonthIndex] ); VAR i = DimDate[MonthIndex] RETURN IF ( i <= LastIndex; CALCULATE ( [Total Revenue]; ALL ( DimDate ); DimDate[MonthIndex] = i - 12 ) ) )
+
+Profit Last Year :=
+VAR LastIndex = CALCULATE ( MAXX ( FactSales; RELATED ( DimDate[MonthIndex] ) ); ALL ( FactSales ) ) RETURN SUMX ( VALUES ( DimDate[MonthIndex] ); VAR i = DimDate[MonthIndex] RETURN IF ( i <= LastIndex; CALCULATE ( [Gross Profit]; ALL ( DimDate ); DimDate[MonthIndex] = i - 12 ) ) )
+
+Revenue Growth % :=
+IF ( NOT ISBLANK ( [Total Revenue] ) && NOT ISBLANK ( [Revenue Last Year] ); DIVIDE ( [Total Revenue]; [Revenue Last Year] ) - 1 )
+
+Profit Growth % :=
+IF ( NOT ISBLANK ( [Gross Profit] ) && NOT ISBLANK ( [Profit Last Year] ); DIVIDE ( [Gross Profit]; [Profit Last Year] ) - 1 )
+
+Share of Profit :=
+DIVIDE ( [Gross Profit]; CALCULATE ( [Gross Profit]; ALL ( DimProduct ) ) )
+
+Profit Rank :=
+IF ( HASONEVALUE ( DimProduct[Product] ); RANKX ( ALL ( DimProduct ); [Gross Profit];; DESC; DENSE ) )
+
+Rolling 3M Revenue :=
+VAR i = MAX ( DimDate[MonthIndex] ) RETURN IF ( NOT ISBLANK ( [Total Revenue] ); CALCULATE ( [Total Revenue]; ALL ( DimDate ); DimDate[MonthIndex] <= i; DimDate[MonthIndex] > i - 3 ) )
+
+Revenue AUD :=
+SUMX ( DimDate; [Total Revenue] * DimDate[AUDperUSD] )
+
+Profit AUD :=
+SUMX ( DimDate; [Gross Profit] * DimDate[AUDperUSD] )
+
+Stores Selling :=
+DISTINCTCOUNT ( FactSales[StoreID] )
